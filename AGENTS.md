@@ -54,7 +54,8 @@ Apply these gates in order before editing the repository, including tests:
 
 1. [Prohibited text](#prohibited-text): stop if the change requires the agent to
    author prohibited text.
-2. [Reviewer](#reviewer): require a named reviewer unless the change qualifies
+2. E-easy: stop if the issue you're going to work on is labelled `E-easy`.
+3. [Reviewer](#reviewer): require a named reviewer unless the change qualifies
    for the local-development exception.
 
 If investigation reveals a new output category or owner, reapply the relevant
@@ -70,8 +71,7 @@ comments, user-facing documentation, diagnostic messages, or source comments.
 STOP, name the prohibited category, and tell the user to author it.
 Do not originate or manually rewrite expected diagnostic text in test snapshots
 such as `.stderr` files. After the user authors the diagnostic message in source,
-the agent may mechanically regenerate its snapshots with an existing tool such
-as `./x test ... --bless`; follow [Mechanical rewrites](#mechanical-rewrites).
+the agent may mechanically regenerate its snapshots with an existing tool, following [Mechanical rewrites](#mechanical-rewrites).
 A change is trivial only when there is no meaningfully different way to write
 it or the alternatives are nearly identical: fixing a typo or Markdown link,
 replacing a word with a synonym, or adding a required trait signature. Trivial
@@ -173,14 +173,14 @@ direct LLM rewriting is discouraged and ask before proceeding.
 
 - For Rust formatting, use `cargo +nightly xfmt`; do not invoke `rustfmt` directly.
 
-- If UI test output needs to change, run `SNAPSHOTS=overwrite cargo test`
+- If UI test output needs to change, use `SNAPSHOTS=overwrite cargo test --features=test`
   instead of reproducing its edits manually.
 
 Before regenerating snapshots containing human-facing text:
 
 1. Confirm the user already authored the new prose in source.
 2. Run the focused test without `SNAPSHOTS=overwrite` and observe the expected mismatch.
-3. Bless the snapshot with the appropriate `SNAPSHOTS=overwrite cargo test` command.
+3. Bless the snapshot with the appropriate `SNAPSHOTS=overwrite cargo test --features test` command.
 4. Inspect the generated diff. Do not manually repair or add prose; if the tool
    produced unexpected human-facing text, STOP and report it to the user.
 
